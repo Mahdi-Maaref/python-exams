@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمون پایتون مقدماتی</title>
+  <style>
+    @font-face {
+      font-family: "VazirLocal";
+      src: url("../fonts/Vazir-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "VazirLocal";
+      src: url("../fonts/Vazir-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1e40af;
+      --primary-soft: #eff6ff;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --err-bg: #fee2e2;
+      --err-fg: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "VazirLocal", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+    }
+    .topbar h1 { margin: 0; font-size: 18px; }
+    .topbar p { margin: 2px 0 0; font-size: 12px; opacity: 0.88; }
+    .timer-badge {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .container {
+      max-width: 860px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #1e3a8a; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-green { background: #10b981; }
+    .btn-green:hover:not(:disabled) { background: #059669; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .q-title { font-weight: 700; font-size: 14.5px; margin-bottom: 10px; white-space: pre-line; }
+    .q-pts { font-size: 12px; color: var(--muted); font-weight: 400; margin-right: 6px; }
+    pre.code-box {
+      direction: ltr;
+      text-align: left;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      margin: 8px 0 12px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 13.5px;
+    }
+    .opt-label:hover { border-color: #93c5fd; background: #f8fafc; }
+    .opt-label input { margin-top: 4px; accent-color: var(--primary); }
+    .opt-label.chosen { border-color: var(--primary); background: var(--primary-soft); }
+    .score-banner {
+      text-align: center;
+      padding: 24px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #eff6ff, #dcfce7);
+      border: 1px solid #bbf7d0;
+      margin-bottom: 18px;
+    }
+    .score-num { font-size: 36px; font-weight: 700; color: #166534; }
+    .wrong-card {
+      border: 1.5px solid #fecaca;
+      background: #fffafa;
+    }
+    .explain-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #14532d;
+    }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; }
+    th { background: #f8fafc; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1 id="hdrTitle"></h1>
+      <p id="hdrSub"></p>
+    </div>
+    <div id="timerBox" class="timer-badge hidden"></div>
+  </div>
+
+  <div class="container">
+    <!-- Start View -->
+    <div id="startView" class="card">
+      <h2 style="margin-top:0; color: var(--primary);">ورود به آزمون آنلاین</h2>
+      <p id="examMetaInfo" style="color: var(--muted); font-size: 13.5px;"></p>
+      <div class="form-group">
+        <label for="studentName">نام و نام خانوادگی (الزامی)</label>
+        <input type="text" id="studentName" placeholder="مثلاً: علی رضایی" />
+      </div>
+      <div class="form-group">
+        <label for="studentCode">کد دانشجویی یا شماره تماس (اختیاری)</label>
+        <input type="text" id="studentCode" placeholder="اختیاری" />
+      </div>
+      <button class="btn" onclick="startExam()">شروع آزمون</button>
+    </div>
+
+    <!-- Exam View -->
+    <div id="examView" class="hidden">
+      <div id="questionsList"></div>
+      <div style="text-align: center; margin-top: 20px;">
+        <button class="btn btn-green" id="submitBtn" onclick="submitExam()">ثبت نهایی و مشاهده نمره</button>
+      </div>
+    </div>
+
+    <!-- Result View (Personal only) -->
+    <div id="resultView" class="hidden">
+      <div class="score-banner">
+        <div id="studentResultTitle" style="font-size: 15px; font-weight: 700;"></div>
+        <div class="score-num" id="scoreDisplay"></div>
+        <div id="resultSummary" style="font-size: 13.5px; color: #334155; margin-top: 6px;"></div>
+        <div id="syncStatus" style="font-size: 12px; color: var(--muted); margin-top: 8px;"></div>
+      </div>
+      <div id="wrongSection"></div>
+    </div>
+
+    <!-- Admin View (?admin=1) -->
+    <div id="instructorView" class="hidden card">
+      <h2 style="margin-top:0; color: var(--primary);">پنل مدیریت — نتایج آزمون</h2>
+      <div id="instructorLogin">
+        <p style="font-size: 13px; color: var(--muted);">رمز عبور مدیریت را وارد کنید:</p>
+        <div class="form-group">
+          <label for="instructorToken">رمز عبور</label>
+          <input type="password" id="instructorToken" placeholder="رمز عبور" />
+        </div>
+        <button class="btn" onclick="loadInstructorSubmissions()">ورود</button>
+      </div>
+      <div id="instructorData" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <strong id="subCount"></strong>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-green" style="padding:7px 14px; font-size:12.5px;" onclick="downloadCsv()">📥 خروجی اکسل (CSV)</button>
+            <button class="btn btn-outline" style="padding:7px 14px; font-size:12.5px;" onclick="fetchAndRenderSubmissions()">🔄 به‌روزرسانی</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ردیف</th>
+                <th>نام و نام خانوادگی</th>
+                <th>کد</th>
+                <th>نمره از ۲۰</th>
+                <th>درست / غلط</th>
+                <th>جزئیات برگه</th>
+              </tr>
+            </thead>
+            <tbody id="submissionsTable"></tbody>
+          </table>
+        </div>
+        <div id="studentPaperDetail" style="margin-top: 18px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FA_DIGITS = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+    const toFa = (n) => String(n).replace(/\d/g, d => FA_DIGITS[d]);
+    const OPT_LABELS = ["الف", "ب", "ج", "د"];
+
+    function decodeExamPayload(b64Data, b64Key) {
+      const data = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+      const key = Uint8Array.from(atob(b64Key), c => c.charCodeAt(0));
+      const out = new Uint8Array(data.length);
+      for (let i = 0; i < data.length; i++) {
+        out[i] = data[i] ^ key[i % key.length];
+      }
+      return JSON.parse(new TextDecoder().decode(out));
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const EXAM = decodeExamPayload("2STrp6S/Es8C0/iQqKHZd5sxvrv85XyeA9PukKizgzPOY6zl5fCVBL5DGzVTTzPBgt8wB2IJwX7MKEppDOczwnuEVnAcV5UBvlsZPKjrymXLaP2rt6cu0gmD4Iqq5TPCe4FXWR19lRVGKEdpDR9FnC4mV1oda5UBvkAbMaofRZ4q3j0Hb/BhhkSVt8Lrs4MozFnjtqunOcMV0/iQuffGZ4By4a+ssW+cRtOw0e6ihybMK/6n6LN+l1eUpoC6/9wlwWC46vzwYYZEkKbd46m1L8N15v3/8m+WVZChhr3z2HaUYL269OcukVDAp9W7pt8ikDO7ufXkep9TwvSCuaTSJZE+tr3x5nifA8Dx1rPw0iOVZbbr87R5hErR4MH/opkzy2ngrOfobf0d06vUqP3KZdE30a7142+KRtOzxe+0ni7NaKzl5fCXD75eGhdTQgjHLt0CBWzylQG+Q+JqJR9YnC7fCAZCMM0qv3YaF1FLyp8Q3QIHdPKVDL5IGgFRSzPGgt4hBkcJwX/kE0I8Um0y9nmKrgdiCv+GpFoaA1JpMu1AhgIHYgvMftQpZWg7BVFnik7vraGlLNQD2OJoLR9ZnwjeEf3p8m/FCZWnkrDnhDLOaqL/57090g+erMOo/cocgN4mB3QLy37BKEdpDSVqy3uBVnjlC8WGvl4aA1JtM896t1dYHXWWKr194mojHm1nerdXVx5ebXzPKWVpDx5UnC7fBgdvCvyGvlYaHFJ2MuCC3wsESTDNKr5FGzhTQTLogCqu/RxQlRG+SBoXUm3KniPdAgd3CcF8zypOkFNPyp4g3ikHbQvJhr91GzVSdMqdC94pBkAL833qKEpoIB9bZ3uDVngcVJQgvl7iaTQfW58N3ikHdwvLfskoRWgG57gG7yZXV+ULyH7BKW1oOx9CnxPeIf3p8m9/5yhAaD3nMvR5ilZsHXiUI4RxTmgzH02eJ98K/xxabX7JKXNoLRxmnirePwZCCup96tEbNlJyMu9AhgIHcQrif+HRGgFTTzHLgt49BEkK/n7MKEeSpufIniPeKQRJC8lE5n0bN1JgMcuC3wsHbwvLferRGziqHUOfDd8JB2IJwYa/dxs4UnMy7XuBrgdxCuJ/4dEaGFNAyp8Q3iYHYgvLhr9PGhdRSzLte45XWeePYYZEkq3C+KKJM/1v4Lugqm+cRsDukKiikjfOZ+C+sbsiyETL4pJSdDLpeqxsX0kK6n/nKXBoLR9bZ3quV1jlCuV+yCl2UgpLM8B6oVVT5QvMfeopcGsGHUOcLiZXV+ULz37BKWppDuczw3uDVmzlCOR+wShHaTQcZp4q3iQHdPKXCb9wGhpTQMqeJ90CPUVelRK/eRofpOXGZ4B24barpj6EXNHxnrjyl2uCfay2ofB3hkSC8+/799lljiasrrC3PtIPnqySsOfInQveIQdiC8hE5n0ZPFBuyp8F3jz/HFeULr5WGgFSaMqfEN0CB3TylQq+Qxs4qh1DnwXePwdtCvx+yShFaC3nM8+C3wsHdgnBftcoRWgtHGZnerJWZRxWlipGKWVoPx5unC4mVm0depUBv3fiaTQfTZwu3iQGTQvLhr90GglSdjPGeYquB3EK4n750+6QqKSFI8cktP+rpyHKStHg3/qzgyjMdazl5Ylvf+coQGg95zLwerdWeB1/lipGKWpoOx9FniXeKQRJ8pUBv3UYGVJtMvZ7jldZHl6XD7194mkC5zPDeqtVUxxXrybqK2toLR9bnC4kov/nCud/7ilxaDMebWd7jlZ3HV5tfswpb2kOHGaeJiZWcB11lQm/dho8qh5tnireOv8cV5UTv3cbOFJ+McuC3wb/HXyULr5eGBlSYDL2erVWeB1glipGK2toLR9bniXeKQRJ8pUMvFgaAVJgMvZ5iqzz5fCUJ79zGgeqHmKcLt4/B2IJwX7S0Rs4UUsy6HmKV1flC8WGvlsaH1NPMct7gK4GRAnBf+IoR5Km58ieI98MB3LylCC/eRoEUm0zwYLeIQd0Cup96ihKaDsebZ8F3QL/H3uVAb5AGhqqHUWfE94pBkQJwXzP0RoYU0DKnw7eKQRJ8pUVvl8aGmhHZp8F3w8HdwrqftfTn5yq5Yko0HTrvLGNJMgClLqSsOfba4Ik66e1vizIB4Wr3+Tl0GeA3zAHYgnBfswoSmkM5zLoereuB28LxX7VKXtpDeczz3quVlPlCud+yyhGawYebmd6qVZ4HX2UIb594mkNHmKfFiZXWh1nlCC/eRoJUUvKniomVngdeJQuv3QaF1J0Mct7jldZ5QjkfsEpc2giH1ufDSZUcB1hlQy+QBofU0AIxy7eKQRJ8pUJvlYaAVJoxGWOJqyvqrsj0hXT+JC56dhy3yqupOe7KYRc0eDDu5ibd5Ykov/nozjDFYWr3+Tl0GeA3wYHfQnBf+coRZBSYDLye4JVU+UQ5n/YKWVpAh9bhRkmpo+qpSjURqK3wPqrk26C3iEHdPKXD75WGzVTeTHLe45WdR1jbXzgKk5oOR9Anz0kov/nsSLCA9P4kOSyhiuOJqywtaYkyQiC4IqqnMifBd4iB3QK6n3q0RofUnQy7XuOVm4cVZUBvX3iaQ8ebJ8V3wwESfKULkYpc2sGH02fFN0C/x16lRe/dxoXU0IzwECGAgZCCuqEStHgaCAfQp8N3QIGQfKVDr5AGzKqHmKfE98GB2oJwYa+WRs3qh9enQvfCv8cWm1/7ihGaCAfTZ06JldaHFSVAb5CGhiqH0KfE94pBEnylQy+SxoAUUszwILfDAdyCvR+wSlokFBuMuB7g1dhHl6ULr5bGgGo68plerZWcR5elRe/diAwBh9ZnwXePARJ8pUJvlYaFlNCMcuC3w8HYgnBf+ITQjxTQDLggt8G/x1hliq+QhoaU0IIxy7eNwdiC8h/4tPukKgfQp8T3wwHdArqftcqTpBSYDL2eqxWdx11lRFGKWhoPx5inC7ePwRJ8pUOvlbiaQ8fTZ4k3QIHbwvFftfTn5yq5Yko0HTrvLGNJMgClLqSsOfba4Ik66e1vizIB4Wr3+Tl0GeA3zAHYgvFftfRGhhSdjPFgt8GB3QLxX7JKk6QUnYy4ILeJgZC8pQuv3UaGlJgMN+C3wb/HXiULr5WGzaqHm+eJN4pB3YK5Ya/cxoHUn4y4HqsrgdvCuV+ySpOaQ7nM8+C3iQGTQr/feope5BTQjHLQIYCBWwLy37J3+CcquWaKMto+qzn6G2VSMG/nKq8yC7GJLT/56F8+RfB9JKm58g212P9q6y9I4Rc0eBoIB5rnwXfBgdv8pUBvkQbNFFLyp8P3ikGRAr1f+HRkePO5zLveqGul4GWbXzgKk5oOR9Anz0kov/nsSLCA9P4kOSyhiuOJqywtaYkyQiC4IqqnMgU8UKuB2IK+n/iKWVoMx9NnwgmVm4ddW1/4yhKaQgfQGd7gFRwHFVtf+MqTlIKSzLoeqFWbh19bX/uKEZrBueiA+YmVnAddZUAv3QZPKofTZ8R3iT96fJv9TW14mkIH12fG98J/xxXlQy+XBoBUG7KnifcJwdiC8t96itrawbnM8F6qVZ4HWOVCUYoSpBTQjL+e4NXVxxWlQG/euJoIh9ZnC7eKQd08pUVvkAZPFJ+CMcu3iQHdPKVAb5D4vjOg8qfBd49B2/wYYZEuYb0qh5rniDeOf8depUXvlYZPKofWZwu3j0HbwvIROZ9GzdSYDHLgt8LBWzylQG+QhoaU0Yy4HqpV1jlC8h96hNCPFJzM896qazz5fAe9SLRGzZTQjHLQIYCB28LxX7BKERoJecy9HmKVmwdeJQjhHFOaDMfTZ4n3wr/HWOVAUYpc2kCHGZneqhXVx19bX/gK21pDecy6HqhVm4dfW/7StHg0+W1mCLBctG2q7Yo3kTL4oGm58gi2nbivquzOc8Jn+CKquW5FOYmVm4cWpYqRilvaC0ea58a3wk9RV6UIb5WGTyqH02eJtwnB28K/H/uKERrBh1DnC4mVHYddZUXRihHawYlast4r1dZHX2VKkYoQGg9H1OeJSZXWh14lQu+QBgZqh5snw3eKQd0CuKGv3niaDkfW58b3iT/HXqVAb91GhdSbTL2eYquBkMK/n7OKWiQUm8zwIJOypvlCuJ+wSlzaCXpyGuCJP6wrLw51UTL4oOk95drgn2stqHwd4ZEgvPv+/baZY4mrK6wtz7SD56skrDnyJ8K3j8HYgnBhr5ZGgNSbTPBgt0CBWzylRW9fRoDUm0zwoLeKQZHCud+0yllaCUcZmd4r1dY5QvKf+PRGgNRSzL0eqxXWidSwX7fKWVpDx5uZ3uOrgdtCvx/4CllaQ8ebaUiildYHXVtftUpc2sGH1Nneq5WeB1gbX7SKEppDB9FZ3uOrgZCC8iGv3AaBlJgMcuC3jwESQrqfskqTpBSbzL2eqFVU+UK737XKXZrBh5iZ3uHVngeXpQihHFOaQ0fTWd6qVZ4HWaVDL924mgiH02fFt4hB0nylQ6/dhoaUnYxy3uArgdvCvx8zypOaCLnMO56qVZ4HFdtfsEpcWggH3VljiasvKq2KIRc0azF5qvGZ4Bp/qusvSPVRMvi66gebJ8X3ib/HWGWKr5CGhpTQgjHLt43B2ILyH/i0RoBU08xy4JOypvlC8WGv3cYH1NAMuh6oVZuHl5tfsQpc2g+HGaeKiZXXh11liq/dSAwBh5tnwUmVm4cWpYqRqOD/ajrymV7gFZqHXptftUqTmg5H0CeJ+QOUx1rlQG/dBs0qh5iZ3uAVm4cV68m6illaQsfWJ8F3j8GQgrqhr5AGzhRS8oU8UKuBk3ylQG+QhoaU0Yy4HqpV1jlCup+1NGK9M7nMu96oa4HfQr8f+cqTmgg5zLveqFXWx11bX7OKXNoLRxmZ3qkVm4dZpYqv3niaQsfTZwu3wo9RV6UIb5W4Jyq5TLgerVWdRxTlQG+Xhs3qh9NnxAmVnAcWm1/2CllaQIfW2d7gVdaJ1LBftQoR2gtHmxneq5XWOUK4X7BKk6QU0Yy8XqhVVPlCv1+yCpOaDsebaUiilZsHXWVFL194Jyq5TLqerZXXuWBHuJGKEqQUmAy9HqsV14ddZUJv3biaC0fWGflVtv/HXqUIUYpe2kMHmKfBd8I/xxTlRC+Vhk8qh9anwzdAgd0C8pE5n0aA1JgMvV5iq4HagrqfsAoR2sG5bdrgiTtsLegKMUSrqve7qKSZZgmv/Pl8CjeFp2j3uuzgyjMJLT/54Ee4kYpcWg7H1OfCCZWdxxalQxGKEqQUmAy63q3VngeXm1+zilzaQwfTZ4n3wk9RV6UIb5W4mg7H01neq5WeBxWlQFGKEdrBiVqy3quVm4dfW1/7tGK9M7nMOh6tFVTHFSUIUYpZWkIH0CfF94pB2oJwYa+WRoBUmAxy4LeNgd0C8x96iloUgpLM8B6oVVT5QrlfsEoRmgtH1mfCCis8+XwPckPn7bDqP3Kc4wz8/PlqW/PAtP4kKi03hjTNr/96fJv1xOUscTjqIRlmCasBkALz37JKWVoO+cz+XmKVmsnUsF/5ylzaDznM/l6oVZuHXWUI75bGgFTQDLgeYqurKCibX/u0afe7ucy6Hq3rgdqCv5+zChKaDvnmjXLaPr/H1SWKr5CGhpSWMhrgiTtsKG3b5xGn7fc5uvKZc12+raqvD6EXNGZkvmimnqFK6n/HFptwwiV/5eq4MhrgiT9urXvaoZB0Rs4qqKEI58h0oOr9W+KRtOx1fr6zWCC3wb/oLwpm0GtnsSt5cZngHXrr/j1EfoI1uJpAuePKcY7qfjnj2GGRJKtwviiiTP9b+C7oKpvnEbA7pCoopI3zmfgvrG7IshEy+KSUmsy6HqhVHYcVJQgvl4bN6oeVJwu3jo9RV6UJ75AGgaqHmufBd47BkELyoZO1uKXo+czz4LfMAdiCcF+wShEkFN5Mct6smxfSQvMftcpdJBSdjPGeqxXWeUK5X/h0RoeUnDKnw7eIQRJCuKGTtae7OTgw2d6oVZsHXhjhErR4MDlroQz0SS0//b8fds7jA==", "ogaO38XSTaZm8cKwisfqRw==");
+    const RELAY_URL = "https://ntfy.sh/" + EXAM.topic;
+    const STORAGE_KEY = "exam_result_" + EXAM.exam_id;
+
+    let activeQuestions = [];
+    let userAnswers = {}; // qid -> original option index
+    let timerInterval = null;
+    let remainingSec = 0;
+    let isSubmitted = false;
+
+    function fmtPts(v) {
+      const s = Number(v).toFixed(2).replace(/\.?0+$/, "");
+      return toFa(s);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function initPage() {
+      document.getElementById("hdrTitle").textContent = EXAM.title;
+      document.getElementById("hdrSub").textContent = EXAM.instructor ? `مدرس: ${EXAM.instructor}` : "آزمون آنلاین";
+      const durText = EXAM.duration_minutes > 0 ? ` | مدت آزمون: ${toFa(EXAM.duration_minutes)} دقیقه` : "";
+      document.getElementById("examMetaInfo").textContent = `تعداد سوالات: ${toFa(EXAM.questions.length)} سوال چهارگزینه‌ای | بارم کل: ۲۰ نمره${durText}`;
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("admin") === "1") {
+        document.getElementById("startView").classList.add("hidden");
+        document.getElementById("instructorView").classList.remove("hidden");
+        return;
+      }
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          renderPersonalResult(parsed, true);
+        } catch (_) {}
+      }
+    }
+
+    function shuffleQuestionOptions(questions) {
+      return questions.map(q => {
+        const indexed = q.options.map((text, origIdx) => ({ text, origIdx, isCorrect: origIdx === q.correct_index }));
+        for (let i = indexed.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+        }
+        return {
+          ...q,
+          shuffled: indexed,
+          shuffledCorrectIndex: indexed.findIndex(x => x.isCorrect)
+        };
+      });
+    }
+
+    function startExam() {
+      const name = document.getElementById("studentName").value.trim();
+      if (!name) {
+        alert("لطفاً نام و نام خانوادگی خود را وارد کنید.");
+        return;
+      }
+      activeQuestions = shuffleQuestionOptions(EXAM.questions);
+      userAnswers = {};
+      isSubmitted = false;
+
+      document.getElementById("startView").classList.add("hidden");
+      document.getElementById("examView").classList.remove("hidden");
+      renderExamQuestions();
+
+      if (EXAM.duration_minutes > 0) {
+        remainingSec = EXAM.duration_minutes * 60;
+        const tb = document.getElementById("timerBox");
+        tb.classList.remove("hidden");
+        updateTimerText();
+        timerInterval = setInterval(() => {
+          remainingSec--;
+          updateTimerText();
+          if (remainingSec <= 0) {
+            clearInterval(timerInterval);
+            submitExam(true);
+          }
+        }, 1000);
+      }
+    }
+
+    function updateTimerText() {
+      const m = Math.floor(remainingSec / 60);
+      const s = remainingSec % 60;
+      document.getElementById("timerBox").textContent = `⏱️ زمان باقی‌مانده: ${toFa(String(m).padStart(2,"0"))}:${toFa(String(s).padStart(2,"0"))}`;
+    }
+
+    function renderExamQuestions() {
+      const container = document.getElementById("questionsList");
+      container.innerHTML = activeQuestions.map((q, idx) => `
+        <div class="card">
+          <div class="q-title">سوال ${toFa(idx + 1)}: ${escapeHtml(q.question)} <span class="q-pts">(${fmtPts(q.points)} نمره)</span></div>
+          ${q.code ? `<pre class="code-box">${escapeHtml(q.code)}</pre>` : ""}
+          <div>
+            ${q.shuffled.map((item, displayIdx) => `
+              <label class="opt-label" id="lbl_${q.id}_${displayIdx}" onclick="chooseOption('${q.id}', ${displayIdx}, ${item.origIdx})">
+                <input type="radio" name="q_${q.id}" value="${displayIdx}" />
+                <span><strong>${OPT_LABELS[displayIdx]})</strong> ${escapeHtml(item.text)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function chooseOption(qid, displayIdx, origIdx) {
+      userAnswers[qid] = { displayIdx, origIdx };
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`lbl_${qid}_${i}`);
+        if (el) el.classList.toggle("chosen", i === displayIdx);
+      }
+    }
+
+    async function sendCompactPayload(compactObj) {
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = "در حال ثبت نتیجه...";
+      try {
+        const res = await fetch(RELAY_URL, {
+          method: "POST",
+          body: JSON.stringify(compactObj)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        statusEl.textContent = "✓ برگه و نمره شما با موفقیت ثبت شد.";
+        return true;
+      } catch (e) {
+        statusEl.innerHTML = `خطا در ارسال خودکار نتیجه. <button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="retrySend()">تلاش مجدد</button>`;
+        return false;
+      }
+    }
+
+    function retrySend() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.compact) sendCompactPayload(parsed.compact);
+      }
+    }
+
+    async function submitExam(auto = false) {
+      if (isSubmitted) return;
+      if (!auto) {
+        const unanswered = activeQuestions.filter(q => userAnswers[q.id] === undefined).length;
+        if (unanswered > 0 && !confirm(`هنوز به ${toFa(unanswered)} سوال پاسخ نداده‌اید. آیا مطمئن هستید که می‌خواهید آزمون را ثبت کنید؟`)) {
+          return;
+        }
+      }
+      isSubmitted = true;
+      const submitBtn = document.getElementById("submitBtn");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "در حال ثبت...";
+      }
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById("timerBox").classList.add("hidden");
+
+      const studentName = document.getElementById("studentName").value.trim();
+      const studentCode = document.getElementById("studentCode").value.trim();
+
+      let totalScore = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      const details = [];
+      const answerMap = {};
+
+      activeQuestions.forEach((q, idx) => {
+        const ans = userAnswers[q.id];
+        const origChosen = ans ? ans.origIdx : -1;
+        const dispChosen = ans ? ans.displayIdx : -1;
+        const isCorrect = origChosen === q.correct_index;
+        answerMap[q.id] = origChosen;
+
+        if (isCorrect) {
+          totalScore += Number(q.points);
+          correctCount++;
+        } else {
+          wrongCount++;
+        }
+        details.push({
+          num: idx + 1,
+          question: q.question,
+          code: q.code,
+          chosen_text: dispChosen >= 0 ? `${OPT_LABELS[dispChosen]}) ${q.shuffled[dispChosen].text}` : "بدون پاسخ",
+          correct_text: `${OPT_LABELS[q.shuffledCorrectIndex]}) ${q.shuffled[q.shuffledCorrectIndex].text}`,
+          is_correct: isCorrect,
+          points: q.points,
+          explanation: q.explanation
+        });
+      });
+
+      totalScore = Math.round(totalScore * 4) / 4;
+      const compact = {
+        sid: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        n: studentName,
+        c: studentCode,
+        s: totalScore,
+        ok: correctCount,
+        bad: wrongCount,
+        t: new Date().toLocaleString("fa-IR"),
+        a: answerMap
+      };
+
+      const resultObj = {
+        student_name: studentName,
+        student_code: studentCode,
+        score: totalScore,
+        correct_count: correctCount,
+        wrong_count: wrongCount,
+        details,
+        compact
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(resultObj));
+      renderPersonalResult(resultObj, false);
+      await sendCompactPayload(compact);
+    }
+
+    function renderPersonalResult(res, fromCache) {
+      document.getElementById("startView").classList.add("hidden");
+      document.getElementById("examView").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+
+      document.getElementById("studentResultTitle").textContent = `نتیجه آزمون: ${res.student_name}`;
+      document.getElementById("scoreDisplay").textContent = `${fmtPts(res.score)} از ۲۰`;
+      document.getElementById("resultSummary").textContent = `پاسخ درست: ${toFa(res.correct_count)} سوال  |  پاسخ غلط یا نزده: ${toFa(res.wrong_count)} سوال`;
+      if (fromCache) {
+        document.getElementById("syncStatus").textContent = "نتیجه ثبت‌شده شما نمایش داده شده است.";
+      }
+
+      const wrongs = res.details.filter(d => !d.is_correct);
+      const wrongSec = document.getElementById("wrongSection");
+      if (wrongs.length === 0) {
+        wrongSec.innerHTML = `<div class="card" style="text-align:center; color:var(--ok-fg);">🎉 تبریک! به همه سوالات پاسخ صحیح دادید.</div>`;
+      } else {
+        wrongSec.innerHTML = `<h3 style="margin-bottom:10px;">بررسی سوالات غلط یا بدون پاسخ (${toFa(wrongs.length)} مورد):</h3>` +
+          wrongs.map(w => `
+            <div class="card wrong-card">
+              <div class="q-title">سوال ${toFa(w.num)}: ${escapeHtml(w.question)}</div>
+              ${w.code ? `<pre class="code-box">${escapeHtml(w.code)}</pre>` : ""}
+              <div style="font-size:13px; color:var(--err-fg);"><strong>پاسخ شما:</strong> ${escapeHtml(w.chosen_text)}</div>
+              <div style="font-size:13px; color:var(--ok-fg); margin-top:4px;"><strong>پاسخ صحیح:</strong> ${escapeHtml(w.correct_text)}</div>
+              <div class="explain-box"><strong>توضیح:</strong> ${escapeHtml(w.explanation)}</div>
+            </div>
+          `).join("");
+      }
+    }
+
+    let loadedSubmissions = [];
+    async function loadInstructorSubmissions() {
+      const token = document.getElementById("instructorToken").value.trim();
+      if (!token) { alert("رمز عبور را وارد کنید."); return; }
+      const h = await sha256Hex(token);
+      if (h !== EXAM.admin_hash) {
+        alert("رمز عبور اشتباه است.");
+        return;
+      }
+      document.getElementById("instructorLogin").classList.add("hidden");
+      document.getElementById("instructorData").classList.remove("hidden");
+      await fetchAndRenderSubmissions();
+    }
+
+    async function fetchAndRenderSubmissions() {
+      try {
+        const res = await fetch(`${RELAY_URL}/json?poll=1&since=all`);
+        const text = await res.text();
+        const seen = new Set();
+        const subs = [];
+        for (const line of text.split("\n")) {
+          if (!line.trim()) continue;
+          try {
+            const row = JSON.parse(line);
+            if (row.event !== "message" || !row.message) continue;
+            const sub = JSON.parse(row.message);
+            if (sub.sid && seen.has(sub.sid)) continue;
+            if (sub.sid) seen.add(sub.sid);
+            subs.push(sub);
+          } catch (_) {}
+        }
+        loadedSubmissions = subs;
+        document.getElementById("subCount").textContent = `تعداد شرکت‌کنندگان: ${toFa(subs.length)} نفر`;
+        document.getElementById("submissionsTable").innerHTML = subs.map((s, i) => `
+          <tr>
+            <td>${toFa(i + 1)}</td>
+            <td><strong>${escapeHtml(s.n)}</strong></td>
+            <td>${escapeHtml(s.c || "-")}</td>
+            <td><strong>${fmtPts(s.s)}</strong></td>
+            <td>${toFa(s.ok)} / ${toFa(s.bad)}</td>
+            <td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="viewStudentPaper(${i})">مشاهده برگه</button></td>
+          </tr>
+        `).join("") || `<tr><td colspan="6" style="text-align:center; color:var(--muted);">هنوز هیچ دانشجویی آزمون را ثبت نکرده است.</td></tr>`;
+      } catch (e) {
+        alert("خطا در دریافت اطلاعات.");
+      }
+    }
+
+    function viewStudentPaper(idx) {
+      const s = loadedSubmissions[idx];
+      const box = document.getElementById("studentPaperDetail");
+      const ansMap = s.a || {};
+      box.innerHTML = `<div class="card" style="background:#f8fafc;">
+        <h3 style="margin-top:0;">برگه آزمون: ${escapeHtml(s.n)} (نمره: ${fmtPts(s.s)} از ۲۰)</h3>
+        ${EXAM.questions.map((q, qi) => {
+          const chosenOrig = ansMap[q.id] !== undefined ? ansMap[q.id] : -1;
+          const isOk = chosenOrig === q.correct_index;
+          const chosenTxt = chosenOrig >= 0 ? q.options[chosenOrig] : "بدون پاسخ";
+          const correctTxt = q.options[q.correct_index];
+          return `
+            <div style="padding:8px 0; border-bottom:1px solid #e2e8f0; font-size:13px;">
+              <div><strong>سوال ${toFa(qi + 1)}:</strong> ${escapeHtml(q.question)}</div>
+              ${q.code ? `<pre class="code-box">${escapeHtml(q.code)}</pre>` : ""}
+              <div style="color:${isOk ? 'var(--ok-fg)' : 'var(--err-fg)'};">
+                پاسخ دانشجو: ${escapeHtml(chosenTxt)} ${isOk ? '✓' : '✕'}
+              </div>
+              ${!isOk ? `<div style="color:var(--ok-fg);">پاسخ صحیح: ${escapeHtml(correctTxt)}</div>` : ""}
+            </div>
+          `;
+        }).join("")}
+      </div>`;
+    }
+
+    function downloadCsv() {
+      const rows = [["نام و نام خانوادگی", "کد", "نمره از 20", "درست", "غلط", "زمان ثبت"]];
+      loadedSubmissions.forEach(s => rows.push([s.n, s.c || "", s.s, s.ok, s.bad, s.t || ""]));
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "exam_results.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    initPage();
+  </script>
+</body>
+</html>
